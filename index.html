@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KMUTNB Faculty of Engineering — 3D Model</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- แถบหัวเรื่อง -->
+  <header class="top-bar">
+    <div class="brand">
+      <span class="badge">KMUTNB</span>
+      <div>
+        <h1>คณะวิศวกรรมศาสตร์ มจพ. (อาคาร 81–85)</h1>
+        <p>Faculty of Engineering Interactive 3D Campus Model</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- แผงควบคุมด้านซ้าย -->
+  <aside class="sidebar">
+    <section class="panel-group">
+      <h2>อาคารเรียนและปฏิบัติการ</h2>
+      <div class="btn-list" id="building-buttons">
+        <button class="btn-item" data-building="81"><strong>81</strong> สำนักงานคณบดี / ห้องเรียน</button>
+        <button class="btn-item" data-building="82"><strong>82</strong> วิศวกรรมการผลิต</button>
+        <button class="btn-item" data-building="83"><strong>83</strong> วิศวกรรมเครื่องกลและการบินฯ</button>
+        <button class="btn-item" data-building="84"><strong>84</strong> วิศวกรรมไฟฟ้าและคอมพิวเตอร์</button>
+        <button class="btn-item" data-building="85"><strong>85</strong> ปฏิบัติการไฟฟ้าฯ / อุตสาหการ</button>
+      </div>
+    </section>
+
+    <section class="panel-group">
+      <h2>มุมกล้อง</h2>
+      <div class="btn-grid" id="camera-buttons">
+        <button class="btn-chip active" data-preset="overview">ภาพรวม</button>
+        <button class="btn-chip" data-preset="front81">หน้าตึก 81 (ป้ายคณะฯ)</button>
+        <button class="btn-chip" data-preset="courtyard">ลานกลางคณะ</button>
+        <button class="btn-chip" data-preset="top">มุมมองด้านบน</button>
+      </div>
+    </section>
+
+    <section class="panel-group">
+      <h2>ช่วงเวลา</h2>
+      <div class="btn-grid cols-3" id="time-buttons">
+        <button class="btn-chip active" data-time="day">กลางวัน</button>
+        <button class="btn-chip" data-time="evening">เย็น</button>
+        <button class="btn-chip" data-time="night">กลางคืน</button>
+      </div>
+    </section>
+
+    <section class="panel-group">
+      <h2>โหมดการแสดงผล</h2>
+      <div class="btn-grid cols-3" id="mode-buttons">
+        <button class="btn-chip active" data-mode="realistic">สมจริง</button>
+        <button class="btn-chip" data-mode="architectural">โมเดลขาว</button>
+        <button class="btn-chip" data-mode="wireframe">โครงลวด</button>
+      </div>
+    </section>
+  </aside>
+
+  <!-- แผงข้อมูลอาคารด้านขวา -->
+  <section class="info-card hidden" id="info-card">
+    <button class="close-btn" id="close-info" aria-label="ปิด">&times;</button>
+    <span class="info-tag" id="info-tag">อาคาร 81</span>
+    <h3 id="info-title-th">อาคาร 81</h3>
+    <p class="info-subtitle" id="info-title-en">Building 81</p>
+    <div class="info-meta" id="info-floors"></div>
+    <ul class="info-list" id="info-departments"></ul>
+  </section>
+
+  <!-- เข็มทิศและป้าย Tooltip -->
+  <div class="compass" title="ทิศเหนือ (North)">
+    <div class="compass-ring" id="compass-ring">
+      <span class="north">N</span>
+      <div class="needle"></div>
+    </div>
+  </div>
+  <div class="tooltip hidden" id="tooltip"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html> 

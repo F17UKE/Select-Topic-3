@@ -11,9 +11,9 @@ function buildBuilding81(MATS, registerAsset) {
     addBox(g, 0.85, 3.8, 0.85, x, 1.9,  5.3, MATS.concrete);
     addBox(g, 0.85, 3.8, 0.85, x, 1.9, -5.3, MATS.concrete);
   }
-  for (let s = 0; s < 4; s++) {
-    addBox(g, 1.8 - s * 0.35, 0.22, 6.4, 20.0 + s * 0.2, 0.11 + s * 0.22, 0, MATS.concreteDark);
-  }
+  // for (let s = 0; s < 4; s++) {
+  //   addBox(g, 1.8 - s * 0.35, 0.22, 6.4, 20.0 + s * 0.2, 0.11 + s * 0.22, 0, MATS.concreteDark);
+  // }
 
   // Floors 2–4 main concrete volume
   addBox(g, 41.5, 8.8, 10.8, -1, 8.1, 0, MATS.concrete);

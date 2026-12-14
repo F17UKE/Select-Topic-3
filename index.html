@@ -3,92 +3,217 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KMUTNB Faculty of Engineering — 3D Model</title>
+  <title>KMUTNB Engineering Digital Twin — Lab 03 (Buildings 81–85)</title>
+
+  <!-- Fonts: Sarabun (Thai) & Inter / JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            kmutnb: { DEFAULT: '#9b1c31', light: '#c92a44', dark: '#6e1121' },
+            cyber: { DEFAULT: '#10b981', cyan: '#06b6d4', amber: '#f59e0b', red: '#ef4444' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom Styles -->
   <link rel="stylesheet" href="./css/style.css" />
+
+  <!-- Three.js v0.160.0 ES Module Import Map -->
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
       }
     }
   </script>
 </head>
-<body>
+<body class="text-slate-100">
+
+  <!-- 3D Viewport -->
   <div id="canvas-container"></div>
 
-  <!-- แถบหัวเรื่อง -->
-  <header class="top-bar">
-    <div class="brand">
-      <span class="badge">KMUTNB</span>
-      <div>
-        <h1>คณะวิศวกรรมศาสตร์ มจพ. (อาคาร 81–85)</h1>
-        <p>Faculty of Engineering Interactive 3D Campus Model</p>
+  <!-- 3D-Projected Telemetry Labels Layer -->
+  <div id="labels-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+  <!-- PiP Minimap Overlay Frame -->
+  <div id="pip-frame" class="flex flex-col justify-between p-1.5">
+    <div class="flex items-center justify-between">
+      <span class="text-[9px] font-mono font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-950/80 text-teal-300 border border-teal-500/30">PiP Top-Down</span>
+      <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse"></span>
+    </div>
+    <span class="text-[9px] font-mono text-slate-300/80 self-end bg-slate-950/70 px-1 rounded">Ortho Map</span>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/95 backdrop-blur-md">
+    <div class="w-16 h-16 rounded-2xl bg-kmutnb flex items-center justify-center shadow-lg shadow-kmutnb/40 mb-4 border border-white/15">
+      <span class="text-xl font-extrabold tracking-tight text-white font-mono">DT-03</span>
+    </div>
+    <h1 class="text-xl sm:text-2xl font-bold text-white">คณะวิศวกรรมศาสตร์ มจพ. (KMUTNB)</h1>
+    <p class="text-xs sm:text-sm text-teal-300 font-mono mt-1">010123219 Digital Twin &amp; AI • Lab 03 Interactive 3D</p>
+    <div class="w-52 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-5">
+      <div class="h-full bg-gradient-to-r from-kmutnb to-teal-400 rounded-full animate-pulse w-4/5"></div>
+    </div>
+  </div>
+
+  <!-- Top Header Bar -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex items-center justify-between pointer-events-none gap-2">
+    <div class="glass-panel rounded-2xl px-3 py-2 flex items-center gap-3 pointer-events-auto max-w-[85vw] sm:max-w-lg">
+      <button id="toggle-sidebar-btn" title="เปิด/ปิดแผงควบคุม" class="w-9 h-9 rounded-xl bg-kmutnb hover:bg-kmutnb-light flex items-center justify-center text-white shrink-0 transition shadow">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-bold text-white truncate">คณะวิศวกรรมศาสตร์ มจพ. (81–85)</h1>
+          <span class="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/30">LAB 03 TWIN</span>
+        </div>
+        <p class="text-[11px] text-slate-400 truncate">IBL PBR • Dual Camera • Live Telemetry • Raycast Highlight</p>
       </div>
     </div>
   </header>
 
-  <!-- แผงควบคุมด้านซ้าย -->
-  <aside class="sidebar">
-    <section class="panel-group">
-      <h2>อาคารเรียนและปฏิบัติการ</h2>
-      <div class="btn-list" id="building-buttons">
-        <button class="btn-item" data-building="81"><strong>81</strong> สำนักงานคณบดี / ห้องเรียน</button>
-        <button class="btn-item" data-building="82"><strong>82</strong> วิศวกรรมการผลิต</button>
-        <button class="btn-item" data-building="83"><strong>83</strong> วิศวกรรมเครื่องกลและการบินฯ</button>
-        <button class="btn-item" data-building="84"><strong>84</strong> วิศวกรรมไฟฟ้าและคอมพิวเตอร์</button>
-        <button class="btn-item" data-building="85"><strong>85</strong> ปฏิบัติการไฟฟ้าฯ / อุตสาหการ</button>
-      </div>
-    </section>
+  <!-- Left Digital Twin Control Panel -->
+  <aside id="control-sidebar" class="fixed top-20 left-3 z-20 w-72 max-h-[calc(100vh-8.5rem)] glass-panel rounded-2xl flex flex-col transition-transform duration-300 ease-out overflow-hidden">
+    <div class="overflow-y-auto custom-scroll p-3 space-y-3.5 text-xs">
 
-    <section class="panel-group">
-      <h2>มุมกล้อง</h2>
-      <div class="btn-grid" id="camera-buttons">
-        <button class="btn-chip active" data-preset="overview">ภาพรวม</button>
-        <button class="btn-chip" data-preset="front81">หน้าตึก 81 (ป้ายคณะฯ)</button>
-        <button class="btn-chip" data-preset="courtyard">ลานกลางคณะ</button>
-        <button class="btn-chip" data-preset="top">มุมมองด้านบน</button>
+      <!-- 1. CAMERA MODE & VIEWPORT -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] font-mono font-semibold uppercase tracking-wider text-teal-400">1. Camera Mode &amp; Overlay</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 mb-1.5">
+          <button id="cam-persp-btn" class="ctrl-btn active-cyan py-1.5 rounded-xl font-semibold bg-white/5 hover:bg-white/15 border border-white/10">Perspective</button>
+          <button id="cam-iso-btn" class="ctrl-btn py-1.5 rounded-xl font-semibold bg-white/5 hover:bg-white/15 border border-white/10">Isometric (Ortho)</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="toggle-pip-btn" class="ctrl-btn active-cyan py-1 rounded-lg text-[11px] font-medium bg-white/5 hover:bg-white/15 border border-white/10">PiP Map: ON</button>
+          <button id="toggle-labels-btn" class="ctrl-btn active-cyan py-1 rounded-lg text-[11px] font-medium bg-white/5 hover:bg-white/15 border border-white/10">3D Labels: ON</button>
+        </div>
       </div>
-    </section>
 
-    <section class="panel-group">
-      <h2>ช่วงเวลา</h2>
-      <div class="btn-grid cols-3" id="time-buttons">
-        <button class="btn-chip active" data-time="day">กลางวัน</button>
-        <button class="btn-chip" data-time="evening">เย็น</button>
-        <button class="btn-chip" data-time="night">กลางคืน</button>
+      <!-- 2. LERP CAMERA FOCUS -->
+      <div class="pt-2.5 border-t border-white/10">
+        <span class="block text-[10px] font-mono font-semibold uppercase tracking-wider text-teal-400 mb-1.5">2. Lerp Camera Focus</span>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-focus="all" class="ctrl-btn focus-btn active py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 font-semibold">All</button>
+          <button data-focus="front81" class="ctrl-btn focus-btn py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 font-semibold col-span-2">หน้าตึก 81 (ป้ายคณะฯ)</button>
+          <button data-focus="81" class="ctrl-btn focus-btn py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10">ตึก 81</button>
+          <button data-focus="82" class="ctrl-btn focus-btn py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10">ตึก 82</button>
+          <button data-focus="83" class="ctrl-btn focus-btn py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10">ตึก 83</button>
+          <button data-focus="84" class="ctrl-btn focus-btn py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10">ตึก 84</button>
+          <button data-focus="85" class="ctrl-btn focus-btn py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10">ตึก 85</button>
+          <button data-focus="chiller83" class="ctrl-btn focus-btn py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-teal-300 font-semibold">Chiller-83</button>
+          <button data-focus="garden" class="ctrl-btn focus-btn py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 col-span-2">สวนกลางคณะ</button>
+          <button data-focus="gate" class="ctrl-btn focus-btn py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10">ไม้กั้น</button>
+        </div>
       </div>
-    </section>
 
-    <section class="panel-group">
-      <h2>โหมดการแสดงผล</h2>
-      <div class="btn-grid cols-3" id="mode-buttons">
-        <button class="btn-chip active" data-mode="realistic">สมจริง</button>
-        <button class="btn-chip" data-mode="architectural">โมเดลขาว</button>
-        <button class="btn-chip" data-mode="wireframe">โครงลวด</button>
+      <!-- 3. STATE-DRIVEN TELEMETRY LOAD -->
+      <div class="pt-2.5 border-t border-white/10">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[10px] font-mono font-semibold uppercase tracking-wider text-teal-400">3. Telemetry Load</span>
+          <span id="telemetry-status-badge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">NOMINAL</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-mono text-slate-300 mb-1">
+          <span id="telemetry-temp">48.0°C</span>
+          <span id="telemetry-rpm">1,450 RPM</span>
+        </div>
+        <input id="telemetry-slider" type="range" min="0" max="100" value="30" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
       </div>
-    </section>
+
+      <!-- 4. LOAD .GLB, ARTICULATION & DEBUG -->
+      <div class="pt-2.5 border-t border-white/10">
+        <span class="block text-[10px] font-mono font-semibold uppercase tracking-wider text-teal-400 mb-1.5">4. Load .glb, Joints &amp; Debug</span>
+        <div class="grid grid-cols-2 gap-1.5 mb-1.5">
+          <button id="load-glb-btn" class="ctrl-btn py-1.5 rounded-lg bg-teal-600/30 hover:bg-teal-600/50 border border-teal-400/40 text-teal-100 font-semibold text-[11px] col-span-2">📦 Load .glb / .gltf</button>
+          <input id="glb-file-input" type="file" accept=".glb,.gltf" class="hidden" />
+        </div>
+        <div id="glb-status" class="hidden mb-1.5 px-2 py-1 rounded-lg bg-slate-900/75 border border-teal-500/30 text-[10px] font-mono text-teal-300 flex items-center justify-between gap-1">
+          <span id="glb-filename" class="truncate">model.glb</span>
+          <button id="clear-glb-btn" class="text-rose-300 hover:text-rose-200 shrink-0 font-bold" title="ลบโมเดลที่โหลด">✕</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="toggle-gate-btn" class="ctrl-btn py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px]">🚧 ไม้กั้น: ปิด</button>
+          <button id="toggle-debug-btn" class="ctrl-btn py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-mono">Debug: OFF</button>
+        </div>
+      </div>
+
+      <!-- 5. ENVIRONMENT & RENDER MODE -->
+      <div class="pt-2.5 border-t border-white/10">
+        <span class="block text-[10px] font-mono font-semibold uppercase tracking-wider text-teal-400 mb-1.5">5. Environment &amp; Mode</span>
+        <div class="grid grid-cols-3 gap-1 mb-1.5">
+          <button data-time="day" class="ctrl-btn time-btn active py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px]">☀️ กลางวัน</button>
+          <button data-time="sunset" class="ctrl-btn time-btn py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px]">🌅 เย็น</button>
+          <button data-time="night" class="ctrl-btn time-btn py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px]">🌙 กลางคืน</button>
+        </div>
+        <div class="grid grid-cols-3 gap-1">
+          <button data-render="realistic" class="ctrl-btn render-btn active py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px]">สมจริง</button>
+          <button data-render="clay" class="ctrl-btn render-btn py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px]">โมเดลขาว</button>
+          <button data-render="wireframe" class="ctrl-btn render-btn py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px]">โครงลวด</button>
+        </div>
+      </div>
+
+    </div>
   </aside>
 
-  <!-- แผงข้อมูลอาคารด้านขวา -->
-  <section class="info-card hidden" id="info-card">
-    <button class="close-btn" id="close-info" aria-label="ปิด">&times;</button>
-    <span class="info-tag" id="info-tag">อาคาร 81</span>
-    <h3 id="info-title-th">อาคาร 81</h3>
-    <p class="info-subtitle" id="info-title-en">Building 81</p>
-    <div class="info-meta" id="info-floors"></div>
-    <ul class="info-list" id="info-departments"></ul>
+  <!-- Right Inspection Card -->
+  <section id="info-panel" class="fixed top-20 right-3 z-20 w-[calc(100vw-1.5rem)] sm:w-80 max-h-[calc(100vh-16rem)] glass-panel rounded-2xl flex flex-col overflow-hidden transition-all duration-300 translate-x-[120%] opacity-0 pointer-events-none">
+    <div class="px-4 py-3 bg-gradient-to-r from-kmutnb/95 to-slate-900/90 border-b border-white/15 flex items-start justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <span id="info-badge" class="px-2 py-0.5 rounded bg-white text-kmutnb text-xs font-extrabold font-mono">81</span>
+          <span id="info-floors" class="text-[11px] px-2 py-0.5 rounded-full bg-black/35 text-slate-100">6 ชั้น</span>
+        </div>
+        <h3 id="info-title-th" class="text-sm font-bold text-white mt-1 leading-snug">อาคาร 81</h3>
+        <p id="info-title-en" class="text-[11px] text-rose-100/80">Building 81</p>
+      </div>
+      <button id="close-info-btn" class="p-1 rounded-lg bg-black/25 hover:bg-black/50 text-white/80 hover:text-white transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="p-3.5 overflow-y-auto custom-scroll space-y-2.5 text-xs">
+      <div id="info-telemetry-box" class="p-2 rounded-xl bg-slate-900/75 border border-teal-500/25 font-mono text-[11px] text-teal-300 flex items-center justify-between">
+        <span id="info-metric-1">Temp: 24.2°C</span>
+        <span id="info-metric-2">Power: 42 kW</span>
+      </div>
+      <ul id="info-departments" class="space-y-1 text-slate-200"></ul>
+      <p id="info-arch" class="text-[11px] text-slate-400 pt-2 border-t border-white/10 leading-relaxed"></p>
+    </div>
   </section>
 
-  <!-- เข็มทิศและป้าย Tooltip -->
-  <div class="compass" title="ทิศเหนือ (North)">
-    <div class="compass-ring" id="compass-ring">
-      <span class="north">N</span>
-      <div class="needle"></div>
+  <!-- Bottom Digital Twin Telemetry Footer -->
+  <footer class="fixed bottom-3 left-3 right-3 z-20 flex justify-center pointer-events-none">
+    <div class="glass-panel rounded-xl px-3.5 py-1.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pointer-events-auto text-[11px] font-mono">
+      <div><span class="text-slate-400">Selected:</span> <span id="footer-selected" class="text-teal-300 font-semibold">Click any part</span></div>
+      <span class="text-slate-600 hidden sm:inline">|</span>
+      <div><span class="text-slate-400">FPS:</span> <span id="footer-fps" class="text-emerald-400 font-semibold">60</span></div>
+      <div><span class="text-slate-400">Draw Calls:</span> <span id="footer-calls" class="text-cyan-300 font-semibold">0</span></div>
+      <span class="text-slate-600 hidden md:inline">|</span>
+      <div class="hidden md:block"><span class="text-slate-400">Camera:</span> <span id="footer-cam" class="text-slate-200">Perspective</span></div>
+      <div class="hidden lg:block"><span class="text-slate-400">&lt;5px Drag Guard:</span> <span id="footer-guard" class="text-emerald-400">READY</span></div>
     </div>
-  </div>
-  <div class="tooltip hidden" id="tooltip"></div>
+  </footer>
 
+  <!-- Main ES Module Entry Point -->
   <script type="module" src="./js/main.js"></script>
 </body>
-</html> 
+</html>
